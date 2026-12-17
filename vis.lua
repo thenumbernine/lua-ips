@@ -8,6 +8,7 @@ local OpenControl = require 'sdl.filectl'.Open
 local SaveControl = require 'sdl.filectl'.Save
 local crc32 = require 'ips.crc32'
 local bps = require 'ips.bps'
+local ig = require 'imgui'
 
 local App = require 'imgui.app':subclass()
 
@@ -51,11 +52,24 @@ function App:updateGUI()
 	if self.romPath and self.patchPath
 	and ig.igButton'Go...'
 	then
-		self.patchedROM = bps(
-			assert(self.romPath:read(), "failed to read data file "..tostring(self.romPath)),
-			assert(self.patchPath:read(), "failed to read patch file "..tostring(self.patchPath))
-		)
-		self.menuSaveROM:show()
+		self.goMsg = nil
+		xpcall(function()
+			self.patchedROM = bps(
+				assert(self.romPath:read(), "failed to read data file "..tostring(self.romPath)),
+				assert(self.patchPath:read(), "failed to read patch file "..tostring(self.patchPath))
+			)
+			self.menuSaveROM:show()
+			self.goMsg = 'DONE'
+			self.goColor = 0xff7fff7f
+		end, function(err)
+			self.goMsg = err..'\n'..debug.traceback()
+			self.goColor = 0xff7f7fff
+		end)
+	end
+	if self.goMsg then
+		ig.igPushStyleColor_U32(ig.ImGuiCol_Text, self.goColor)
+		ig.igText(self.goMsg)
+		ig.igPopStyleColor(1)
 	end
 end
 

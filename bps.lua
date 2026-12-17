@@ -179,7 +179,10 @@ local function run(srcROM, patch)
 end
 
 -- CLI:
-if select('#', ...) > 0 then
+if select('#', ...) > 0
+-- avoid `require 'ips.bps'`
+and not (select('#', ...) == 1 and ... == 'ips.bps')
+then
 	local datafile, patchfile, outfile  = ...
 	if not datafile or not patchfile or not outfile then
 		io.stderr:write('expected ips <datafile> <patchfile> <outfile>\n'
