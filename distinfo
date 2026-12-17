@@ -3,7 +3,10 @@
 --------------------------------------------
 
 name = "ips"
+git = "https://github.com/thenumbernine/lua-ips.git"
+
 files = {
+	"LICENSE",
 	"README.md",
 	"addheader.lua",
 	"bps.lua",
@@ -16,5 +19,7 @@ files = {
 }
 deps = {
 	"ext",
-	"stl",
+	"imgui",	-- vis.lua
+	"sdl",		-- vis.lua
+	"stl",		-- ips.lua
 }
