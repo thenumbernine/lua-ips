@@ -43,7 +43,12 @@ local function run(srcROM, patch)
 			end
 			dstv[0] = dstv[0] + (1 << bit)
 		end
+		--[[ for luajit
 		return vl[0]
+		--]]
+		-- [[ but for lua-ffi-wasm I haven't got numbers-vs-cdata-numbers working just yet so...
+		return tonumber(vl[0])
+		--]]
 	end
 
 	local srcsize = decode()
