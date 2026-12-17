@@ -181,7 +181,7 @@ end
 -- CLI:
 if select('#', ...) > 0
 -- avoid `require 'ips.bps'`
-and not (select('#', ...) == 1 and ... == 'ips.bps')
+and ... ~= 'ips.bps'
 then
 	local datafile, patchfile, outfile  = ...
 	if not datafile or not patchfile or not outfile then
