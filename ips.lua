@@ -85,73 +85,9 @@ local function strtohex(s, max)
 	return d
 end
 
-local function readVarInt()
-	local v = 0
-	local ofs = 1
-	while true do
-		local n = readPatchValue'uint8_t'
-		v  = v + bit.band(n, 0x7f) * ofs
-		if bit.band(n, 0x80) ~= 0 then break end
-		ofs = bit.lshift(ofs, 7)
-		v = v + ofs
-	end
-	return v
-end
-
-local isBPS
 local sig = readPatchChunk(4)
 if sig == 'BPS1' then
-	isBPS = true
-	print'file is BPS'
-	local datasize = readVarInt()
-	assert.len(data, datasize, "data file")
-	local targetsize = readVarInt()
-	local target = ('\0'):rep(targetsize)
-	assert.len(target, targetsize, "target")
-	local metadatasize = readVarInt()
-	local metadata = readPatchChunk(metadatasize)
-	assert.len(metadata, metadatasize , "metadata")
-	print(metadata)
-
-	local writeOffset = 0
-	local sourceRelativeOffset = 0
-	local targetRelativeOffset = 0
-	while writeOffset < targetsize do
-		local value = readVarInt()
-		local op = bit.band(value, 3)
-		local length = bit.rshift(value, 2) + 1
-print('ofs '..hex(writeOffset)..'/'..hex(targetsize)..' op '..op..' len '..hex(length))
-		if op == 0 then		-- source read
-			--target_buf[writeOffset:writeOffset+item.bytespan] = source_buf[writeOffset:writeOffset+item.bytespan]
-			target = replaceSubset(target, data:sub(writeOffset+1, writeOffset+length), writeOffset+1)
-			assert.len(target, targetsize, "target")
-		elseif op == 1 then	-- target read
-			local subpatch = readPatchChunk(length)
-			--target_buf[writeOffset:writeOffset+item.bytespan] = item.payload
-			target = replaceSubset(target, subpatch, writeOffset+1)
-			assert.len(target, targetsize, "target")
-		elseif op == 2 then	-- source copy
-			local raw_offset = readVarInt()
-			local offset = bit.rshift(raw_offset, 1)
-			if bit.band(raw_offset, 1) ~= 0 then offset = -offset end
-			sourceRelativeOffset = sourceRelativeOffset + offset
-			-- target_buf[writeOffset:writeOffset+item.bytespan] = source_buf[item.offset:item.offset+item.bytespan]
-			target = replaceSubset(target, data:sub(sourceRelativeOffset+1, sourceRelativeOffset+length), writeOffset+1)
-			assert.len(target, targetsize, "target")
-			sourceRelativeOffset = sourceRelativeOffset + length
-		elseif op == 3 then	-- target copy
-			local raw_offset = readVarInt()
-			local offset = bit.rshift(raw_offset, 1)
-			if bit.band(raw_offset, 1) ~= 0 then offset = -offset end
-			targetRelativeOffset = targetRelativeOffset + offset
-			for i=1,length do
-				target = replaceSubset(target, target:sub(targetRelativeOffset+i,targetRelativeOffset+i), writeOffset+i+1)
-			end
-		end
-		writeOffset = writeOffset + length
-	end
-print'done'
-	path(outfile):write(target)
+	error"use bps.lua instead.  I'm too lazy to reroute this for you."
 else
 	sig = sig .. readPatchChunk(1)
 	assert.eq(sig, 'PATCH', "signature")

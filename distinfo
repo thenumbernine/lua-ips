@@ -6,6 +6,8 @@ name = "ips"
 files = {
 	"README.md",
 	"addheader.lua",
+	"bps.lua",
+	"crc32.lua",
 	"distinfo",
 	"ips-dev-1.rockspec",
 	"ips.lua",
