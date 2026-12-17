@@ -12,6 +12,7 @@ files = {
 	"ips-dev-1.rockspec",
 	"ips.lua",
 	"makeips.lua",
+	"vis.lua",
 }
 deps = {
 	"ext",
